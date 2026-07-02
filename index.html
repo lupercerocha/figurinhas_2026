@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Copa 2026 — Figurinhas</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+  :root {
+    --bg:        #080C18;
+    --bg2:       #0E1526;
+    --bg3:       #141D33;
+    --card:      #111827;
+    --card2:     #1A2540;
+    --border:    rgba(255,255,255,0.08);
+    --gold:      #C9A227;
+    --gold2:     #E8C547;
+    --red:       #DC143C;
+    --green:     #1E8449;
+    --green2:    #27AE60;
+    --white:     #F4F6FB;
+    --muted:     #8090B0;
+    --sheet-bg:  #0E1526;
+    --radius:    16px;
+    --radius-sm: 10px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    min-height: 100dvh;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    backdrop-filter: blur(12px);
+  }
+  .header-inner {
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 58px;
+  }
+  .trophy-icon { font-size: 22px; line-height: 1; }
+  .header-title { flex: 1; }
+  .header-title h1 {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--gold);
+    letter-spacing: 0.3px;
+    line-height: 1.1;
+  }
+  .header-title p { font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 1px; }
+
+  /* ─── HEADER STATS: 3 boxes ─── */
+  .header-stats {
+    display: flex;
+    gap: 6px;
+  }
+  .stat-box {
+    text-align: center;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 8px;
+    min-width: 52px;
+  }
+  .stat-box .count {
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .stat-box .label {
+    font-size: 9px;
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    line-height: 1;
+    margin-top: 1px;
+    text-transform: uppercase;
+  }
+  .stat-box.found .count { color: var(--green2); }
+  .stat-box.missing .count { color: #FF6B7A; }
+  .stat-box.pct .count { color: var(--gold2); }
+
+  /* ─── GLOBAL PROGRESS ─── */
+  .global-progress {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 16px 10px;
+  }
+  .global-progress-inner { max-width: 480px; margin: 0 auto; }
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.07);
+    border-radius: 99px;
+    height: 6px;
+    overflow: hidden;
+    margin-top: 5px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--gold), var(--gold2));
+    transition: width 0.4s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  /* ─── SEARCH ─── */
+  .search-wrap {
+    position: relative;
+    padding: 12px 16px 0;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .search-input {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px 10px 38px;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    color: var(--white);
+    outline: none;
+    transition: border-color .2s;
+  }
+  .search-input::placeholder { color: var(--muted); }
+  .search-input:focus { border-color: rgba(201,162,39,0.5); }
+  .search-icon {
+    position: absolute;
+    left: 28px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 15px;
+    pointer-events: none;
+    margin-top: 6px;
+  }
+
+  /* ─── COUNTRIES GRID ─── */
+  .countries-wrap {
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 12px 16px 100px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 400px) {
+    .countries-wrap { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  }
+
+  .country-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 8px 9px;
+    cursor: pointer;
+    transition: transform .15s, border-color .15s, background .15s;
+    position: relative;
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .country-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(201,162,39,0.07) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .country-card:active { transform: scale(0.96); background: var(--card2); border-color: rgba(201,162,39,0.3); }
+  .country-card:active::before { opacity: 1; }
+  .country-card.complete { border-color: rgba(39,174,96,0.4); }
+  .country-card.complete::after {
+    content: '✓';
+    position: absolute;
+    top: 5px; right: 7px;
+    font-size: 10px; font-weight: 800;
+    color: var(--green2);
+  }
+  .country-flag { font-size: 20px; line-height: 1; margin-bottom: 4px; display: block; }
+  .country-name { font-size: 10px; font-weight: 700; color: var(--white); letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .country-code { font-size: 9px; color: var(--muted); font-weight: 600; margin-top: 1px; letter-spacing: 0.5px; }
+  .country-progress { margin-top: 6px; }
+  .card-progress-bar { background: rgba(255,255,255,0.07); border-radius: 99px; height: 3px; overflow: hidden; margin-top: 3px; }
+  .card-progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--gold), var(--gold2)); transition: width 0.4s; }
+  .card-progress-fill.full { background: linear-gradient(90deg, var(--green), var(--green2)); }
+  .card-sticker-count { display: flex; justify-content: space-between; align-items: baseline; }
+  .card-found { font-size: 11px; font-weight: 800; color: var(--gold2); }
+  .card-total { font-size: 9px; color: var(--muted); font-weight: 500; }
+
+  /* ─── BOTTOM SHEET ─── */
+  .overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .overlay.open { display: block; }
+
+  .bottom-sheet {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    z-index: 101;
+    background: var(--sheet-bg);
+    border-radius: 24px 24px 0 0;
+    max-height: 88dvh;
+    display: flex;
+    flex-direction: column;
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(.32,.72,0,1);
+    will-change: transform;
+  }
+  .bottom-sheet.open { transform: translateY(0); }
+
+  .sheet-handle {
+    width: 40px; height: 4px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 99px;
+    margin: 12px auto 0;
+    flex-shrink: 0;
+  }
+
+  .sheet-header { padding: 14px 20px 0; flex-shrink: 0; }
+  .sheet-country-row { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .sheet-flag { font-size: 30px; line-height: 1; }
+  .sheet-country-info h2 { font-size: 17px; font-weight: 800; color: var(--white); }
+  .sheet-country-info span { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .sheet-close {
+    margin-left: auto;
+    background: rgba(255,255,255,0.08);
+    border: none; border-radius: 50%;
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 18px;
+    cursor: pointer; transition: background .15s; flex-shrink: 0;
+  }
+  .sheet-close:active { background: rgba(255,255,255,0.15); }
+
+  .sheet-progress-row {
+    display: flex; align-items: center; gap: 10px; margin-top: 10px;
+  }
+  .sheet-progress-bar {
+    flex: 1;
+    background: rgba(255,255,255,0.07);
+    border-radius: 99px; height: 6px; overflow: hidden;
+  }
+  .sheet-progress-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, var(--gold), var(--gold2));
+    transition: width 0.4s;
+  }
+  .sheet-progress-fill.full { background: linear-gradient(90deg, var(--green), var(--green2)); }
+  .sheet-pct { font-size: 13px; font-weight: 700; color: var(--gold2); min-width: 36px; text-align: right; }
+  .sheet-pct.full { color: var(--green2); }
+
+  /* ─── FILTER TABS ─── */
+  .filter-tabs { display: flex; gap: 6px; padding: 12px 20px 0; flex-shrink: 0; }
+  .filter-tab {
+    flex: 1; padding: 8px 0;
+    font-size: 12px; font-weight: 700;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    background: transparent; color: var(--muted);
+    cursor: pointer; transition: all .2s;
+    font-family: 'Inter', sans-serif; letter-spacing: 0.3px;
+  }
+  .filter-tab.active-all { background: rgba(201,162,39,0.15); border-color: var(--gold); color: var(--gold2); }
+  .filter-tab.active-missing { background: rgba(220,20,60,0.12); border-color: var(--red); color: #FF6B7A; }
+  .filter-tab.active-found { background: rgba(39,174,96,0.12); border-color: var(--green2); color: var(--green2); }
+
+  /* ─── STICKERS GRID ─── */
+  .stickers-scroll {
+    overflow-y: auto;
+    padding: 12px 20px 32px;
+    flex: 1;
+    -webkit-overflow-scrolling: touch;
+  }
+  .stickers-scroll::-webkit-scrollbar { display: none; }
+
+  .stickers-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .sticker-btn {
+    aspect-ratio: 1/1;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: rgba(255,255,255,0.04);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all .15s;
+    font-family: 'Inter', sans-serif;
+    position: relative;
+    -webkit-user-select: none;
+    user-select: none;
+    padding: 8px 6px;
+    gap: 3px;
+  }
+  .sticker-btn .sticker-num {
+    font-size: 28px; font-weight: 900;
+    color: var(--muted); line-height: 1;
+    letter-spacing: -1px;
+  }
+  .sticker-btn .sticker-code {
+    font-size: 9px; color: rgba(128,144,176,0.55);
+    font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .sticker-btn .sticker-name {
+    font-size: 10px;
+    color: rgba(128,144,176,0.85);
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.25;
+    padding: 0 4px;
+    max-width: 100%;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    margin-top: 1px;
+  }
+
+  .sticker-btn.missing { border-color: rgba(220,20,60,0.35); background: rgba(220,20,60,0.07); }
+  .sticker-btn.missing .sticker-num { color: #FF6B7A; }
+  .sticker-btn.missing .sticker-code { color: rgba(255,107,122,0.5); }
+  .sticker-btn.missing .sticker-name { color: rgba(255,107,122,0.8); }
+
+  .sticker-btn.found { border-color: rgba(39,174,96,0.5); background: rgba(39,174,96,0.1); }
+  .sticker-btn.found .sticker-num { color: var(--green2); }
+  .sticker-btn.found .sticker-code { color: rgba(39,174,96,0.5); }
+  .sticker-btn.found .sticker-name { color: rgba(39,174,96,0.9); }
+  .sticker-btn.found::after {
+    content: '✓';
+    position: absolute;
+    top: 8px; right: 10px;
+    font-size: 13px; font-weight: 800;
+    color: var(--green2);
+  }
+  .sticker-btn:active { transform: scale(0.88); }
+
+  /* ─── EMPTY STATE ─── */
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
+  .empty-state .emoji { font-size: 40px; margin-bottom: 10px; }
+
+  /* ─── COMPLETE BADGE ─── */
+  .complete-badge {
+    display: none;
+    align-items: center; gap: 6px;
+    background: rgba(39,174,96,0.12);
+    border: 1px solid rgba(39,174,96,0.3);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    margin: 8px 20px 0;
+    font-size: 13px; font-weight: 700; color: var(--green2);
+    flex-shrink: 0;
+  }
+  .complete-badge.show { display: flex; }
+
+  /* ─── FAB RESET ─── */
+  .fab-reset {
+    position: fixed; bottom: 24px; right: 18px; z-index: 10;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 10px 16px;
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    font-family: 'Inter', sans-serif;
+    transition: all .2s;
+  }
+  .fab-reset:active { transform: scale(0.95); }
+
+  /* ─── SCROLL TOP ─── */
+  .scroll-top {
+    position: fixed; bottom: 24px; left: 18px; z-index: 10;
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 50%; width: 40px; height: 40px;
+    display: none; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 18px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4); transition: all .2s;
+  }
+  .scroll-top.show { display: flex; }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed; bottom: 80px;
+    left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 18px;
+    font-size: 13px; font-weight: 600; color: var(--white);
+    opacity: 0; transition: all .3s;
+    pointer-events: none; z-index: 200; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ─── CONFIRM MODAL ─── */
+  .confirm-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8); z-index: 300;
+    backdrop-filter: blur(4px);
+    align-items: center; justify-content: center;
+  }
+  .confirm-overlay.open { display: flex; }
+  .confirm-box {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 20px; padding: 24px 22px;
+    max-width: 300px; width: 90%; text-align: center;
+  }
+  .confirm-box h3 { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+  .confirm-box p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .confirm-actions { display: flex; gap: 10px; margin-top: 20px; }
+  .btn-cancel, .btn-confirm {
+    flex: 1; padding: 12px; border-radius: var(--radius-sm);
+    border: none; font-size: 13px; font-weight: 700;
+    font-family: 'Inter', sans-serif; cursor: pointer; transition: opacity .15s;
+  }
+  .btn-cancel { background: rgba(255,255,255,0.08); color: var(--muted); }
+  .btn-confirm { background: var(--red); color: #fff; }
+  .btn-cancel:active, .btn-confirm:active { opacity: 0.7; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <span class="trophy-icon">🏆</span>
+    <div class="header-title">
+      <h1>COPA DO MUNDO 2026</h1>
+      <p>Álbum de Figurinhas Panini</p>
+    </div>
+    <div class="header-stats">
+      <div class="stat-box found">
+        <div class="count" id="global-found">0</div>
+        <div class="label">Achadas</div>
+      </div>
+      <div class="stat-box missing">
+        <div class="count" id="global-missing">0</div>
+        <div class="label">Faltam</div>
+      </div>
+      <div class="stat-box pct">
+        <div class="count" id="global-pct">0%</div>
+        <div class="label">Feito</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="global-progress">
+  <div class="global-progress-inner">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="global-bar" style="width:0%"></div>
+    </div>
+  </div>
+</div>
+
+<div style="max-width:480px;margin:0 auto;">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" type="search" id="search-input" placeholder="Buscar país..." autocomplete="off">
+  </div>
+</div>
+
+<div class="countries-wrap" id="countries-grid"></div>
+
+<button class="fab-reset" id="btn-reset">↺ Resetar</button>
+<div class="scroll-top" id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+<div class="overlay" id="overlay" onclick="closeSheet()"></div>
+<div class="bottom-sheet" id="bottom-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-country-row">
+      <span class="sheet-flag" id="sheet-flag"></span>
+      <div class="sheet-country-info">
+        <h2 id="sheet-name"></h2>
+        <span id="sheet-sub"></span>
+      </div>
+      <button class="sheet-close" onclick="closeSheet()">×</button>
+    </div>
+    <div class="sheet-progress-row">
+      <div class="sheet-progress-bar">
+        <div class="sheet-progress-fill" id="sheet-progress-fill" style="width:0%"></div>
+      </div>
+      <span class="sheet-pct" id="sheet-pct">0%</span>
+    </div>
+  </div>
+  <div class="complete-badge" id="complete-badge">🏅 País completo! Todas as figurinhas encontradas.</div>
+  <div class="filter-tabs">
+    <button class="filter-tab active-all" id="tab-all" onclick="setFilter('all')">Todas</button>
+    <button class="filter-tab" id="tab-missing" onclick="setFilter('missing')">Faltantes</button>
+    <button class="filter-tab" id="tab-found" onclick="setFilter('found')">Encontradas</button>
+  </div>
+  <div class="stickers-scroll">
+    <div class="stickers-grid" id="stickers-grid"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <h3>Resetar álbum?</h3>
+    <p>Todas as figurinhas voltarão para <strong>faltante</strong>. Essa ação não pode ser desfeita.</p>
+    <div class="confirm-actions">
+      <button class="btn-cancel" onclick="closeConfirm()">Cancelar</button>
+      <button class="btn-confirm" onclick="confirmReset()">Resetar tudo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+//  PLAYER NAMES PER COUNTRY
+//  Index 0 = sticker #1 (escudo), 1 = sticker #2 (foto oficial), 2..19 = jogadores #3..#20
+// ─────────────────────────────────────────────────────────────────────────────
+const PLAYERS = {
+  FWC: {
+    1:'Troféu FIFA',2:'Logotipo Copa',3:'EUA (sede)',4:'México (sede)',5:'Canadá (sede)',
+    6:'Estádio MetLife',7:'Estádio Azteca',8:'AT&T Stadium',9:'SoFi Stadium',10:'Levi\'s Stadium',
+    11:'Arrowhead',12:'Lincoln Financial',13:'Hard Rock Stadium',14:'NRG Stadium',
+    15:'Allegiant Stadium',16:'BC Place',17:'BMO Field',18:'Gillette Stadium',
+    19:'Rose Bowl',20:'Seattle'
+  },
+  MEX: {
+    1:'Escudo México',2:'Seleção México',3:'Luis Malagón',4:'Johan Vásquez',5:'Jorge Sánchez',
+    6:'César Montes',7:'Jesús Gallardo',8:'Israel Reyes',9:'Diego Lainez',10:'Carlos Rodríguez',
+    11:'Edson Álvarez',12:'Orbelín Pineda',13:'Marcel Ruiz',14:'Érick Sánchez',15:'Hirving Lozano',
+    16:'Santiago Giménez',17:'Raúl Jiménez',18:'Alexis Vega',19:'Roberto Alvarado',20:'César Huerta'
+  },
+  KOR: {
+    1:'Escudo Coreia Sul',2:'Seleção Coreia Sul',3:'Hyeon-woo Jo',4:'Seung-Gyu Kim',5:'Min-jae Kim',
+    6:'Yu-min Cho',7:'Young-woo Seol',8:'Han-beom Lee',9:'Tae-seok Lee',10:'Myung-jae Lee',
+    11:'Jae-sung Lee',12:'In-beom Hwang',13:'Kang-in Lee',14:'Seung-ho Paik',15:'Jens Castrop',
+    16:'Dong-gyeong Lee',17:'Gue-sung Cho',18:'Heung-min Son',19:'Hee-chan Hwang',20:'Hyeon-Gyu Oh'
+  },
+  CZE: {
+    1:'Escudo Tchéquia',2:'Seleção Tchéquia',3:'Matěj Kovář',4:'Jindřich Staněk',5:'Ladislav Krejčí',
+    6:'Vladimír Coufal',7:'Jaroslav Zelený',8:'Tomáš Holeš',9:'David Zima',10:'Michal Sadílek',
+    11:'Lukáš Provod',12:'Lukáš Červ',13:'Tomáš Souček',14:'Pavel Šulc',15:'Matěj Vydra',
+    16:'Vasil Kušej',17:'Tomáš Chorý',18:'Václav Černý',19:'Adam Hložek',20:'Patrik Schick'
+  },
+  CAN: {
+    1:'Escudo Canadá',2:'Seleção Canadá',3:'Dayne St. Clair',4:'Alphonso Davies',5:'Alistair Johnston',
+    6:'Samuel Adekugbe',7:'Richie Laryea',8:'Derek Cornelius',9:'Moïse Bombito',10:'Kamal Miller',
+    11:'Stephen Eustáquio',12:'Ismaël Koné',13:'Jonathan Osorio',14:'Jacob Shaffelburg',
+    15:'Mathieu Choinière',16:'Niko Sigur',17:'Tajon Buchanan',18:'Liam Millar',19:'Cyle Larin',20:'Jonathan David'
+  },
+  BIH: {
+    1:'Escudo Bósnia',2:'Seleção Bósnia',3:'Nikola Vasilj',4:'Amar Dedić',5:'Sead Kolašinac',
+    6:'Tarik Muharemović',7:'Nihad Mujakić',8:'Nikola Katić',9:'Amir Hadžiahmetović',
+    10:'Benjamin Tahirović',11:'Armin Gigović',12:'Ivan Šunjić',13:'Ivan Bašić',14:'Dženis Burnić',
+    15:'Esmir Bajraktarević',16:'Amar Memić',17:'Ermedin Demirović',18:'Edin Džeko',
+    19:'Samed Baždar',20:'Haris Tabaković'
+  },
+  SUI: {
+    1:'Escudo Suíça',2:'Seleção Suíça',3:'Gregor Kobel',4:'Yvon Mvogo',5:'Manuel Akanji',
+    6:'Ricardo Rodriguez',7:'Nico Elvedi',8:'Aurèle Amenda',9:'Silvan Widmer',10:'Granit Xhaka',
+    11:'Denis Zakaria',12:'Remo Freuler',13:'Fabian Rieder',14:'Ardon Jashari',15:'Johan Manzambi',
+    16:'Michel Aebischer',17:'Breel Embolo',18:'Ruben Vargas',19:'Dan Ndoye',20:'Zeki Amdouni'
+  },
+  MAR: {
+    1:'Escudo Marrocos',2:'Seleção Marrocos',3:'Yassine Bounou',4:'Munir El Kajoui',5:'Achraf Hakimi',
+    6:'Noussair Mazraoui',7:'Nayef Aguerd',8:'Romain Saïss',9:'Jawad El Yamiq',10:'Adam Masina',
+    11:'Sofyan Amrabat',12:'Azzedine Ounahi',13:'Eliesse Ben Seghir',14:'Bilal El Khannouss',
+    15:'Ismael Saibari',16:'Youssef En-Nesyri',17:'Abde Ezzalzouli',18:'Soufiane Rahimi',
+    19:'Brahim Díaz',20:'Ayoub El Kaabi'
+  },
+  HAI: {
+    1:'Escudo Haiti',2:'Seleção Haiti',3:'Johny Placide',4:'Carlens Arcus',5:'Martin Expérience',
+    6:'Jean-Kevin Duverne',7:'Ricardo Adé',8:'Duke Lacroix',9:'Garven Metusala',10:'Hannes Delcroix',
+    11:'Leverton Pierre',12:'Danley Jean Jacques',13:'Jean-Ricner Bellegarde',14:'Christopher Attys',
+    15:'Derrick Etienne Jr.',16:'Josué Casimir',17:'Ruben Providence',18:'Duckens Nazon',
+    19:'Louicius Deedson',20:'Frantzdy Pierrot'
+  },
+  USA: {
+    1:'Escudo EUA',2:'Seleção EUA',3:'Math Freese',4:'Chris Richards',5:'Tim Ream',
+    6:'Mark McKenzie',7:'Alex Freeman',8:'Antonee Robinson',9:'Tyler Adams',10:'Tanner Tessmann',
+    11:'Weston McKennie',12:'Christian Roldan',13:'Timothy Weah',14:'Diego Luna',
+    15:'Malik Tillman',16:'Christian Pulisic',17:'Brenden Aaronson',18:'Ricardo Pepi',
+    19:'Haji Wright',20:'Folarin Balogun'
+  },
+  PAR: {
+    1:'Escudo Paraguai',2:'Seleção Paraguai',3:'Roberto Fernández',4:'Orlando Gill',
+    5:'Gustavo Gómez',6:'Fabián Balbuena',7:'Juan José Cáceres',8:'Omar Alderete',
+    9:'Junior Alonso',10:'Mathías Villasanti',11:'Diego Gómez',12:'Damián Bobadilla',
+    13:'Andrés Cubas',14:'Matías Galarza',15:'Julio Enciso',16:'Jesús Medina',
+    17:'Miguel Almirón',18:'Ángel Romero',19:'Antonio Sanabria',20:'Carlos González'
+  },
+  AUS: {
+    1:'Escudo Austrália',2:'Seleção Austrália',3:'Mathew Ryan',4:'Joe Gauci',5:'Harry Souttar',
+    6:'Alessandro Circati',7:'Jordan Bos',8:'Aziz Behich',9:'Cameron Burgess',10:'Lewis Miller',
+    11:'Milos Degenek',12:'Jackson Irvine',13:'Riley McGree',14:'Aiden O\'Neill',
+    15:'Connor Metcalfe',16:'Patrick Yazbek',17:'Craig Goodwin',18:'Kusini Yengi',
+    19:'Nestory Irankunda',20:'Mohamed Touré'
+  },
+  TUR: {
+    1:'Escudo Turquia',2:'Seleção Turquia',3:'Ugurcan Cakir',4:'Mert Muldur',5:'Zeki Celik',
+    6:'Abdulkerim Bardakci',7:'Caglar Soyunku',8:'Merih Demiral',9:'Ferdi Kadioglu',
+    10:'Kaan Ayhan',11:'Ismail Yuksek',12:'Hakan Calhanoglu',13:'Orkun Kokcu',14:'Arda Güler',
+    15:'Irfan Can Kahvecu',16:'Yunus Akgun',17:'Can Uzun',18:'Baris Alper Yilmaz',
+    19:'Kerem Akturkoglu',20:'Kenan Yildiz'
+  },
+  GER: {
+    1:'Escudo Alemanha',2:'Seleção Alemanha',3:'Marc-André ter Stegen',4:'Jonathan Tah',5:'David Raum',
+    6:'Nico Schlotterbeck',7:'Antonio Rüdiger',8:'Waldemar Anton',9:'Ridle Baku',
+    10:'Maximilian Mittelstädt',11:'Joshua Kimmich',12:'Florian Wirtz',13:'Felix Nmecha',
+    14:'Leon Goretzka',15:'Jamal Musiala',16:'Serge Gnabry',17:'Kai Havertz',
+    18:'Leroy Sané',19:'Karim Adeyemi',20:'Nick Woltemade'
+  },
+  CIV: {
+    1:'Escudo Costa Marfim',2:'Seleção Costa Marfim',3:'Yahia Fofana',4:'Ghislain Konan',
+    5:'Wilfried Singo',6:'Odilon Kossounou',7:'Evan Ndicka',8:'Willy Boly',
+    9:'Emmanuel Agbadou',10:'Ousmane Diomande',11:'Franck Kessié',12:'Seko Fofana',
+    13:'Ibrahim Sangaré',14:'Jean-Philippe Gbamin',15:'Amad Diallo',16:'Sébastien Haller',
+    17:'Simon Adingra',18:'Yan Diomande',19:'Evann Guessand',20:'Oumar Diakité'
+  },
+  ECU: {
+    1:'Escudo Equador',2:'Seleção Equador',3:'Hernán Galíndez',4:'Gonzalo Valle',5:'Piero Hincapié',
+    6:'Pervis Estupiñán',7:'Willian Pacho',8:'Ángelo Preciado',9:'Joel Ordóñez',10:'Moisés Caicedo',
+    11:'Alan Franco',12:'Kendry Páez',13:'Pedro Vite',14:'John Yeboah',15:'Leonardo Campana',
+    16:'Gonzalo Plata',17:'Nilson Angulo',18:'Alan Minda',19:'Kevin Rodríguez',20:'Enner Valencia'
+  },
+  NED: {
+    1:'Escudo Holanda',2:'Seleção Holanda',3:'Bart Verbruggen',4:'Virgil van Dijk',
+    5:'Micky van de Ven',6:'Jurriën Timber',7:'Denzel Dumfries',8:'Nathan Aké',
+    9:'Jeremie Frimpong',10:'Jan Paul van Hecke',11:'Tijjani Reijnders',12:'Ryan Gravenberch',
+    13:'Teun Koopmeiners',14:'Frenkie de Jong',15:'Xavi Simons',16:'Justin Kluivert',
+    17:'Memphis Depay',18:'Donyell Malen',19:'Wout Weghorst',20:'Cody Gakpo'
+  },
+  JPN: {
+    1:'Escudo Japão',2:'Seleção Japão',3:'Zion Suzuki',4:'Henry Mochizuki',5:'Ayumu Seko',
+    6:'Junnosuke Suzuki',7:'Shogo Taniguchi',8:'Tsuyoshi Watanabe',9:'Kaishu Sano',10:'Yuki Soma',
+    11:'Ao Tanaka',12:'Daichi Kamada',13:'Takefusa Kubo',14:'Ritsu Doan',15:'Keito Nakamura',
+    16:'Takumi Minamino',17:'Shuto Machino',18:'Junya Ito',19:'Koki Ogawa',20:'Ayase Ueda'
+  },
+  SWE: {
+    1:'Escudo Suécia',2:'Seleção Suécia',3:'Victor Johansson',4:'Isak Hien',5:'Gabriel Gudmundsson',
+    6:'Emil Holm',7:'Victor Lindelöf',8:'Gustaf Lagerbielke',9:'Lucas Bergvall',10:'Hugo Larsson',
+    11:'Jesper Karlström',12:'Yasin Ayari',13:'Mattias Svanberg',14:'Daniel Svensson',
+    15:'Ken Sema',16:'Roony Bardghji',17:'Dejan Kulusevski',18:'Anthony Elanga',
+    19:'Alexander Isak',20:'Viktor Gyökeres'
+  },
+  TUN: {
+    1:'Escudo Tunísia',2:'Seleção Tunísia',3:'Bechir Ben Said',4:'Aymen Dahmen',5:'Van Valery',
+    6:'Montassar Talbi',7:'Yassine Meriah',8:'Ali Abdi',9:'Dylan Bronn',10:'Ellyes Skhiri',
+    11:'Aissa Laidouni',12:'Ferjani Sassi',13:'Mohamed Ben Romdhane',14:'Hannibal Mejbri',
+    15:'Elias Achouri',16:'Elias Saad',17:'Hazem Mastouri',18:'Ismael Gharbi',
+    19:'Sayfallah Ltaief',20:'Naim Sliti'
+  },
+  BEL: {
+    1:'Escudo Bélgica',2:'Seleção Bélgica',3:'Thibaut Courtois',4:'Arthur Theate',
+    5:'Timothy Castagne',6:'Zeno Debast',7:'Brandon Mechele',8:'Maxim De Cuyper',
+    9:'Thomas Meunier',10:'Youri Tielemans',11:'Amadou Onana',12:'Nicolas Raskin',
+    13:'Alexis Saelemaekers',14:'Hans Vanaken',15:'Kevin De Bruyne',16:'Jérémy Doku',
+    17:'Charles De Ketelaere',18:'Leandro Trossard',19:'Loïs Openda',20:'Romelu Lukaku'
+  },
+  EGV: {
+    1:'Escudo Egito',2:'Seleção Egito',3:'Mohamed El Shenawy',4:'Mohamed Hany',5:'Mohamed Hamdy',
+    6:'Yasser Ibrahim',7:'Khaled Sobhi',8:'Ramy Rabia',9:'Hossam Abdelmaguid',10:'Ahmed Fatouh',
+    11:'Marwan Attia',12:'Zizo',13:'Hamdy Fathy',14:'Mohamed Lasheen',15:'Emam Ashour',
+    16:'Osama Faisal',17:'Mohamed Salah',18:'Mostafa Mohamed',19:'Trezeguet',20:'Omar Marmoush'
+  },
+  IRN: {
+    1:'Escudo Irã',2:'Seleção Irã',3:'Alireza Beiranvand',4:'Morteza Pouraliganji',5:'Ehsan Hajsafi',
+    6:'Milad Mohammadi',7:'Shoja Khalilzadeh',8:'Ramin Rezaeian',9:'Hossein Kanaani',
+    10:'Sadegh Moharrami',11:'Saleh Hardani',12:'Saeed Ezatolahi',13:'Saman Ghoddos',
+    14:'Omid Noorafkan',15:'Roozbeh Cheshmi',16:'Mohammad Mohebi',17:'Sardar Azmoun',
+    18:'Mehdi Taremi',19:'Alireza Jahanbakhsh',20:'Ali Gholizadeh'
+  },
+  NZL: {
+    1:'Escudo Nova Zelândia',2:'Seleção Nova Zelândia',3:'Max Crocombe-Payne',4:'Alex Paulsen',
+    5:'Michael Boxall',6:'Liberato Cacace',7:'Tim Payne',8:'Tyler Bindon',9:'Francis de Vries',
+    10:'Finn Surman',11:'Joe Bell',12:'Sarpreet Singh',13:'Ryan Thomas',14:'Matthew Garbett',
+    15:'Marko Stamenić',16:'Ben Old',17:'Chris Wood',18:'Elijah Just',
+    19:'Callum McCowatt',20:'Kosta Barbarouses'
+  },
+  CPV: {
+    1:'Escudo Cabo Verde',2:'Seleção Cabo Verde',3:'Vozinha',4:'Logan Costa',5:'Pico',
+    6:'Diney',7:'Steven Moreira',8:'Wagner Pina',9:'João Paulo',10:'Yannick Semedo',
+    11:'Kevin Pina',12:'Patrick Andrade',13:'Jamiro Monteiro',14:'Deroy Duarte',
+    15:'Garry Rodrigues',16:'Jovane Cabral',17:'Ryan Mendes',18:'Dailon Livramento',
+    19:'Willy Semedo',20:'Bebé'
+  },
+  KSA: {
+    1:'Escudo Arábia Saudita',2:'Seleção Arábia Saudita',3:'Nawaf Alaqidi',4:'A. Al-Sanbi',
+    5:'Saud Abdulhamid',6:'Nawaf Boushal',7:'Jihad Thakri',8:'Moteb Al-Harbi',
+    9:'Hassan Altambakti',10:'Musab Aljuwayr',11:'Ziyad Aljohani',12:'Abdullah Alkhaibari',
+    13:'Nasser Aldawsari',14:'Saleh Abu Alshamat',15:'Marwan Alsahafi',16:'Salem Aldawsari',
+    17:'A. Al-Aboud',18:'Feras Albrikan',19:'Saleh Alshehri',20:'Abdullah Al-Hamdan'
+  },
+  URU: {
+    1:'Escudo Uruguai',2:'Seleção Uruguai',3:'Sergio Rochet',4:'Santiago Mele',5:'Ronald Araujo',
+    6:'José M. Giménez',7:'Sebastian Caceres',8:'Mathias Olivera',9:'Guillermo Varela',
+    10:'Nahitan Nandez',11:'Federico Valverde',12:'Giorgian De Arrascaeta',13:'Rodrigo Bentancur',
+    14:'Manuel Ugarte',15:'Nicolás de la Cruz',16:'Maxi Araujo',17:'Darwin Núñez',
+    18:'Federico Viñas',19:'Rodrigo Aguirre',20:'Facundo Pellistri'
+  },
+  IRQ: {
+    1:'Escudo Iraque',2:'Seleção Iraque',3:'Jalal Hassan',4:'Rebin Sulaka',5:'Hussein Ali',
+    6:'Akam Hashem',7:'Merchas Doski',8:'Zaid Tahseen',9:'Manaf Younis',10:'Zidane Iqbal',
+    11:'Amir Al-Ammari',12:'Ibrahim Bayesh',13:'Ali Jasim',14:'Youssef Amyn',
+    15:'Aimar Sher',16:'Marko Farji',17:'Osama Rashid',18:'Ali Al-Hamadi',
+    19:'Aymen Hussein',20:'Mohanad Ali'
+  },
+  NOR: {
+    1:'Escudo Noruega',2:'Seleção Noruega',3:'Ørjan Nyland',4:'Julian Ryerson',5:'Leo Østigård',
+    6:'Kristoffer Ajer',7:'M. Holmgren Pedersen',8:'David Møller Wolfe',9:'Torbjørn Heggem',
+    10:'Morten Thorsby',11:'Martin Ødegaard',12:'Sander Berge',13:'Andreas Schjelderup',
+    14:'Patrick Berg',15:'Erling Haaland',16:'Alexander Sørloth',17:'Aron Dønnum',
+    18:'J. Strand Larsen',19:'Antonio Nusa',20:'Oscar Bobb'
+  },
+  ALG: {
+    1:'Escudo Argélia',2:'Seleção Argélia',3:'Alexis Guendouz',4:'Ramy Bensebaini',5:'Youcef Atal',
+    6:'Rayan Aït-Nouri',7:'M. A. Tougai',8:'Aïssa Mandi',9:'Ismael Bennacer',
+    10:'Houssem Aouar',11:'Hicham Boudaoui',12:'Ramiz Zerrouki',13:'Nabil Bentaleb',
+    14:'Farés Chaibi',15:'Riyad Mahrez',16:'Said Benrahma',17:'Anis Hadj Moussa',
+    18:'Amine Gouiri',19:'Baghdad Bounedjah',20:'Mohammed Amoura'
+  },
+  AUT: {
+    1:'Escudo Áustria',2:'Seleção Áustria',3:'Alexander Schlager',4:'Patrick Pentz',5:'David Alaba',
+    6:'Kevin Danso',7:'Philipp Lienhart',8:'Stefan Posch',9:'Phillipp Mwene',10:'Alexander Prass',
+    11:'Xaver Schlager',12:'Marcel Sabitzer',13:'Konrad Laimer',14:'Florian Grillitsch',
+    15:'Nicolas Seiwald',16:'Romano Schmid',17:'Patrick Wimmer',18:'Christoph Baumgartner',
+    19:'Michael Gregoritsch',20:'Marko Arnautović'
+  },
+  JOR: {
+    1:'Escudo Jordânia',2:'Seleção Jordânia',3:'Yazeed Abulaila',4:'Ihsan Haddad',
+    5:'Mohammad Abu Hashish',6:'Yazan Al-Arab',7:'Abdallah Nasib',8:'Saleem Obaid',
+    9:'Mohammad Abualnadi',10:'Ibrahim Saadeh',11:'Nizar Al-Rashdan',12:'Noor Al-Rawabdeh',
+    13:'Mohannad Abu Taha',14:'Amer Jamous',15:'Musa Al-Taamari',16:'Yazan Al-Naimat',
+    17:'Mahmoud Al-Mardi',18:'Ali Olwan',19:'Mohammad Abu Zrayq',20:'Ibrahim Sabra'
+  },
+  COD: {
+    1:'Escudo Congo',2:'Seleção Congo',3:'Lionel Mpasi',4:'Aaron Wan-Bissaka',5:'Axel Tuanzebe',
+    6:'Arthur Masuaku',7:'Chancel Mbemba',8:'Joris Kayembe',9:'Charles Pickel',
+    10:'Ngal\'ayel Mukau',11:'Edo Kayembe',12:'Samuel Moutoussamy',13:'Noah Sadiki',
+    14:'Théo Bongonda',15:'Meschack Elia',16:'Yoane Wissa',17:'Brian Cipenga',
+    18:'Fiston Mayele',19:'Cédric Bakambu',20:'Nathanaël Mbuku'
+  },
+  UBZ: {
+    1:'Escudo Uzbequistão',2:'Seleção Uzbequistão',3:'Utkir Yusupov',4:'Farrukh Savfiev',
+    5:'Sherzod Nasrullaev',6:'Umar Eshmurodov',7:'Husniddin Aliqulov',8:'Rustamjon Ashurmatov',
+    9:'Khojiakbar Alijonov',10:'Abdukodir Khusanov',11:'Odiljon Hamrobekov',12:'Otabek Shukurov',
+    13:'Jamshid Iskanderov',14:'Azizbek Turgunboev',15:'Khojimat Erkinov',16:'Eldor Shomurodov',
+    17:'Oston Urunov',18:'Jaloliddin Masharipov',19:'Igor Sergeev',20:'Abbosbek Fayzullaev'
+  },
+  COL: {
+    1:'Escudo Colômbia',2:'Seleção Colômbia',3:'Camilo Vargas',4:'David Ospina',5:'Dávinson Sánchez',
+    6:'Yerry Mina',7:'Daniel Muñoz',8:'Johan Mojica',9:'Jhon Lucumí',10:'Santiago Arias',
+    11:'Jefferson Lerma',12:'Kevin Castaño',13:'Richard Ríos',14:'James Rodríguez',
+    15:'J. F. Quintero',16:'Jorge Carrascal',17:'Jhon Arias',18:'Jhon Córdoba',
+    19:'Luis Suárez',20:'Luis Díaz'
+  },
+  ENG: {
+    1:'Escudo Inglaterra',2:'Seleção Inglaterra',3:'Jordan Pickford',4:'John Stones',5:'Marc Guéhi',
+    6:'Ezri Konsa',7:'Trent Alexander-Arnold',8:'Reece James',9:'Dan Burn',10:'Jordan Henderson',
+    11:'Declan Rice',12:'Jude Bellingham',13:'Cole Palmer',14:'Morgan Rogers',15:'Anthony Gordon',
+    16:'Phil Foden',17:'Bukayo Saka',18:'Harry Kane',19:'Marcus Rashford',20:'Ollie Watkins'
+  },
+  CRO: {
+    1:'Escudo Croácia',2:'Seleção Croácia',3:'Dominik Livaković',4:'Duje Ćaleta-Car',5:'Joško Gvardiol',
+    6:'Josip Stanišić',7:'Luka Vušković',8:'Josip Šutalo',9:'Kristijan Jakić',10:'Luka Modrić',
+    11:'Mateo Kovačić',12:'Martin Baturina',13:'Lovro Majer',14:'Mario Pašalić',15:'Petar Sučić',
+    16:'Ivan Perišić',17:'Marco Pašalić',18:'Ante Budimir',19:'Andrej Kramarić',20:'Franjo Ivanović'
+  },
+  GHA: {
+    1:'Escudo Gana',2:'Seleção Gana',3:'Lawrence Ati Zigi',4:'Tariq Lamptey',5:'Mohammed Salisu',
+    6:'Alidu Seidu',7:'Alexander Djiku',8:'Gideon Mensah',9:'Caleb Yirenkyi',
+    10:'Abdul Fatawu Issahaku',11:'Thomas Partey',12:'Salis Abdul Samed',13:'Kamaldeen Sulemana',
+    14:'Mohammed Kudus',15:'Iñaki Williams',16:'Jordan Ayew',17:'André Ayew',
+    18:'Joseph Paintsil',19:'Osman Bukari',20:'Antoine Semenyo'
+  },
+  PAN: {
+    1:'Escudo Panamá',2:'Seleção Panamá',3:'Orlando Mosquera',4:'Luis Mejía',5:'Fidel Escobar',
+    6:'Andrés Andrade',7:'Michael Amir Murillo',8:'Eric Davis',9:'José Córdoba',10:'César Blackman',
+    11:'Cristian Martínez',12:'Aníbal Godoy',13:'Adalberto Carrasquilla',14:'Édgar Bárcenas',
+    15:'Carlos Harvey',16:'Ismael Díaz',17:'José Fajardo',18:'Cecilio Waterman',
+    19:'José Luis Rodríguez',20:'Alberto Quintero'
+  },
+  CC: {
+    1:'Coca-Cola Especial',2:'Cromo CC',3:'Lamine Yamal',4:'Éder Militão',5:'Harry Kane',
+    6:'Erling Haaland',7:'Virgil van Dijk',8:'Lionel Messi',9:'Kylian Mbappé',10:'Mohamed Salah',
+    11:'Cristiano Ronaldo',12:'Vinicius Jr.',13:'Pedri',14:'Lautaro Martínez'
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  DATA — sequência fiel ao PDF
+// ─────────────────────────────────────────────────────────────────────────────
+const COUNTRIES = [
+  { code:'FWC', name:'FIFA World Cup', flag:'🌍', stickers:[7,17,18] },
+  { code:'MEX', name:'México', flag:'🇲🇽', stickers:[2,13] },
+  { code:'KOR', name:'Coreia do Sul', flag:'🇰🇷', stickers:[7,8,12,13,16,19] },
+  { code:'CZE', name:'Tchéquia', flag:'🇨🇿', stickers:[2,3,6,14,16,17,19] },
+  { code:'CAN', name:'Canadá', flag:'🇨🇦', stickers:[12,14,20] },
+  { code:'BIH', name:'Bósnia', flag:'🇧🇦', stickers:[1,2,3,4,6,8,12,15,17,18,19] },
+  { code:'SUI', name:'Suíça', flag:'🇨🇭', stickers:[12,17,18,20] },
+  { code:'MAR', name:'Marrocos', flag:'🇲🇦', stickers:[6,8,12] },
+  { code:'HAI', name:'Haiti', flag:'🇭🇹', stickers:[8,12] },
+  { code:'USA', name:'EUA', flag:'🇺🇸', stickers:[1,2,3,5,6,7,9,10,11,17,18] },
+  { code:'PAR', name:'Paraguai', flag:'🇵🇾', stickers:[8,12,17] },
+  { code:'AUS', name:'Austrália', flag:'🇦🇺', stickers:[5,6,16] },
+  { code:'TUR', name:'Turquia', flag:'🇹🇷', stickers:[1,4,5,6,7,9,10,13,19,20] },
+  { code:'GER', name:'Alemanha', flag:'🇩🇪', stickers:[7,13] },
+  { code:'CIV', name:'Costa do Marfim', flag:'🇨🇮', stickers:[13] },
+  { code:'ECU', name:'Equador', flag:'🇪🇨', stickers:[13,19] },
+  { code:'NED', name:'Holanda', flag:'🇳🇱', stickers:[13] },
+  { code:'JPN', name:'Japão', flag:'🇯🇵', stickers:[13,14] },
+  { code:'SWE', name:'Suécia', flag:'🇸🇪', stickers:[1,5,8,9,11,12,15,16,18,19] },
+  { code:'TUN', name:'Tunísia', flag:'🇹🇳', stickers:[2,4,5,6,8,11,16,20] },
+  { code:'BEL', name:'Bélgica', flag:'🇧🇪', stickers:[1,5,9,12,13,18] },
+  { code:'EGV', name:'Egito', flag:'🇪🇬', stickers:[2,4,11,13] },
+  { code:'IRN', name:'Irã', flag:'🇮🇷', stickers:[5,13,18,19] },
+  { code:'NZL', name:'Nova Zelândia', flag:'🇳🇿', stickers:[3,6,16,20] },
+  { code:'CPV', name:'Cabo Verde', flag:'🇨🇻', stickers:[13,16,20] },
+  { code:'KSA', name:'Arábia Saudita', flag:'🇸🇦', stickers:[6,12,16,19] },
+  { code:'URU', name:'Uruguai', flag:'🇺🇾', stickers:[3,4,5,6,8,12] },
+  { code:'IRQ', name:'Iraque', flag:'🇮🇶', stickers:[5,10,12,18] },
+  { code:'NOR', name:'Noruega', flag:'🇳🇴', stickers:[14] },
+  { code:'ALG', name:'Argélia', flag:'🇩🇿', stickers:[3,5,9,18] },
+  { code:'AUT', name:'Áustria', flag:'🇦🇹', stickers:[13,16,20] },
+  { code:'JOR', name:'Jordânia', flag:'🇯🇴', stickers:[1,6,10,12,13,14,15,16,19] },
+  { code:'COD', name:'Congo', flag:'🇨🇩', stickers:[1,3,4,6,9,11,12,13,15,19,20] },
+  { code:'UBZ', name:'Uzbequistão', flag:'🇺🇿', stickers:[4,6,8,9,11,12,13,19,20] },
+  { code:'COL', name:'Colômbia', flag:'🇨🇴', stickers:[3,11,13] },
+  { code:'ENG', name:'Inglaterra', flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', stickers:[13] },
+  { code:'CRO', name:'Croácia', flag:'🇭🇷', stickers:[13] },
+  { code:'GHA', name:'Gana', flag:'🇬🇭', stickers:[7,11,13,20] },
+  { code:'PAN', name:'Panamá', flag:'🇵🇦', stickers:[18] },
+  { code:'CC',  name:'Coca-Cola', flag:'🥤', stickers:[3,5,6,12] },
+];
+
+function playerName(code, num) {
+  const map = PLAYERS[code];
+  if (!map) return '';
+  return map[num] || '';
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'copa2026_v3';
+let state = {};
+
+function loadState() {
+  try { const r = localStorage.getItem(STORAGE_KEY); state = r ? JSON.parse(r) : {}; }
+  catch(e) { state = {}; }
+}
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function stickerKey(code, num) { return `${code}_${num}`; }
+function isFound(code, num) { return !!state[stickerKey(code, num)]; }
+function toggleSticker(code, num) {
+  const k = stickerKey(code, num);
+  state[k] = !state[k];
+  saveState();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  GLOBAL STATS
+// ─────────────────────────────────────────────────────────────────────────────
+function getCountryStats(c) {
+  const found = c.stickers.filter(n => isFound(c.code, n)).length;
+  return { found, total: c.stickers.length, missing: c.stickers.length - found };
+}
+
+function updateGlobalStats() {
+  let totalFound = 0, totalAll = 0;
+  COUNTRIES.forEach(c => {
+    const s = getCountryStats(c);
+    totalFound += s.found;
+    totalAll += s.total;
+  });
+  const totalMissing = totalAll - totalFound;
+  const pct = totalAll ? Math.round(totalFound / totalAll * 100) : 0;
+
+  document.getElementById('global-found').textContent = totalFound;
+  document.getElementById('global-missing').textContent = totalMissing;
+  document.getElementById('global-pct').textContent = pct + '%';
+  document.getElementById('global-bar').style.width = pct + '%';
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  COUNTRIES GRID
+// ─────────────────────────────────────────────────────────────────────────────
+function renderCountries(filter) {
+  const grid = document.getElementById('countries-grid');
+  const search = (filter || '').toLowerCase();
+  let html = '';
+
+  COUNTRIES.forEach((c, idx) => {
+    if (search && !c.name.toLowerCase().includes(search) && !c.code.toLowerCase().includes(search)) return;
+    const { found, total } = getCountryStats(c);
+    const pct = total ? Math.round(found / total * 100) : 0;
+    const complete = found === total;
+    html += `
+      <div class="country-card${complete ? ' complete' : ''}" onclick="openSheet(${idx})">
+        <span class="country-flag">${c.flag}</span>
+        <div class="country-name">${c.name}</div>
+        <div class="country-code">${c.code}</div>
+        <div class="country-progress">
+          <div class="card-sticker-count">
+            <span class="card-found">${found}</span>
+            <span class="card-total">/ ${total}</span>
+          </div>
+          <div class="card-progress-bar">
+            <div class="card-progress-fill${complete ? ' full' : ''}" style="width:${pct}%"></div>
+          </div>
+        </div>
+      </div>`;
+  });
+
+  grid.innerHTML = html || '<div style="grid-column:1/-1;text-align:center;padding:40px 0;color:var(--muted);font-size:14px;">Nenhum país encontrado</div>';
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  BOTTOM SHEET
+// ─────────────────────────────────────────────────────────────────────────────
+let currentIdx = null;
+let currentFilter = 'all';
+
+function openSheet(idx) {
+  currentIdx = idx;
+  currentFilter = 'all';
+  renderSheet();
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('bottom-sheet').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeSheet() {
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('bottom-sheet').classList.remove('open');
+  document.body.style.overflow = '';
+  currentIdx = null;
+}
+
+function setFilter(f) {
+  currentFilter = f;
+  ['all','missing','found'].forEach(t => {
+    const el = document.getElementById('tab-' + t);
+    el.className = 'filter-tab' + (t === f ? ' active-' + t : '');
+  });
+  renderStickers();
+}
+
+function renderSheet() {
+  const c = COUNTRIES[currentIdx];
+  const { found, total, missing } = getCountryStats(c);
+  const pct = total ? Math.round(found / total * 100) : 0;
+  const complete = found === total;
+
+  document.getElementById('sheet-flag').textContent = c.flag;
+  document.getElementById('sheet-name').textContent = c.name;
+  document.getElementById('sheet-sub').textContent = `${c.code} · ${found} achadas · ${missing} faltando`;
+
+  const fill = document.getElementById('sheet-progress-fill');
+  fill.style.width = pct + '%';
+  fill.className = 'sheet-progress-fill' + (complete ? ' full' : '');
+
+  const pctEl = document.getElementById('sheet-pct');
+  pctEl.textContent = pct + '%';
+  pctEl.className = 'sheet-pct' + (complete ? ' full' : '');
+
+  document.getElementById('complete-badge').className = 'complete-badge' + (complete ? ' show' : '');
+  setFilter('all');
+}
+
+function renderStickers() {
+  const c = COUNTRIES[currentIdx];
+  const grid = document.getElementById('stickers-grid');
+  let html = '', count = 0;
+
+  c.stickers.forEach(num => {
+    const found = isFound(c.code, num);
+    if (currentFilter === 'missing' && found) return;
+    if (currentFilter === 'found' && !found) return;
+    const cls = found ? 'found' : 'missing';
+    const name = playerName(c.code, num);
+    html += `
+      <button class="sticker-btn ${cls}" onclick="handleSticker(${num})">
+        <span class="sticker-num">${num}</span>
+        <span class="sticker-code">${c.code}</span>
+        ${name ? `<span class="sticker-name">${name}</span>` : ''}
+      </button>`;
+    count++;
+  });
+
+  if (!count) {
+    html = currentFilter === 'missing'
+      ? '<div class="empty-state"><div class="emoji">🎉</div>Todas encontradas!</div>'
+      : '<div class="empty-state"><div class="emoji">📭</div>Nenhuma encontrada ainda</div>';
+  }
+  grid.innerHTML = html;
+}
+
+function handleSticker(num) {
+  const c = COUNTRIES[currentIdx];
+  toggleSticker(c.code, num);
+  const nowFound = isFound(c.code, num);
+  const name = playerName(c.code, num);
+  const label = name ? `${name} #${num}` : `#${num}`;
+  showToast(nowFound ? `${label} ✓ encontrada` : `${label} marcada como faltante`);
+
+  renderStickers();
+  updateSheetHeader();
+  updateGlobalStats();
+  renderCountries(document.getElementById('search-input').value);
+}
+
+function updateSheetHeader() {
+  const c = COUNTRIES[currentIdx];
+  const { found, total, missing } = getCountryStats(c);
+  const pct = total ? Math.round(found / total * 100) : 0;
+  const complete = found === total;
+
+  document.getElementById('sheet-sub').textContent = `${c.code} · ${found} achadas · ${missing} faltando`;
+  const fill = document.getElementById('sheet-progress-fill');
+  fill.style.width = pct + '%';
+  fill.className = 'sheet-progress-fill' + (complete ? ' full' : '');
+  const pctEl = document.getElementById('sheet-pct');
+  pctEl.textContent = pct + '%';
+  pctEl.className = 'sheet-pct' + (complete ? ' full' : '');
+  document.getElementById('complete-badge').className = 'complete-badge' + (complete ? ' show' : '');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  TOAST
+// ─────────────────────────────────────────────────────────────────────────────
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  RESET
+// ─────────────────────────────────────────────────────────────────────────────
+document.getElementById('btn-reset').addEventListener('click', () => {
+  document.getElementById('confirm-overlay').classList.add('open');
+});
+function closeConfirm() { document.getElementById('confirm-overlay').classList.remove('open'); }
+function confirmReset() {
+  state = {}; saveState(); closeConfirm();
+  updateGlobalStats();
+  renderCountries(document.getElementById('search-input').value);
+  if (currentIdx !== null) renderSheet();
+  showToast('Álbum resetado ↺');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  SEARCH + SCROLL TOP
+// ─────────────────────────────────────────────────────────────────────────────
+document.getElementById('search-input').addEventListener('input', function() {
+  renderCountries(this.value);
+});
+window.addEventListener('scroll', () => {
+  document.getElementById('scroll-top').classList.toggle('show', window.scrollY > 200);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  SWIPE DOWN TO CLOSE
+// ─────────────────────────────────────────────────────────────────────────────
+let touchStartY = 0;
+const sheet = document.getElementById('bottom-sheet');
+sheet.addEventListener('touchstart', e => { touchStartY = e.touches[0].clientY; }, { passive: true });
+sheet.addEventListener('touchend', e => {
+  if (e.changedTouches[0].clientY - touchStartY > 80) closeSheet();
+}, { passive: true });
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────────────────────────────────────
+loadState();
+renderCountries('');
+updateGlobalStats();
+</script>
+</body>
+</html>
